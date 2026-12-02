@@ -1,6 +1,10 @@
 /// <reference types="bun" />
 /// <reference types="node" />
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+// Every path below is relative to the repo root, found from this script, so the build works from any folder
+process.chdir(join(__dirname, '..'));
 
 // Builds the current version (src/) into dist/, every backups/vYYYYMMDD-suffix
 // into dist/vYYYYMMDD-suffix/ (suffix is one lowercase word) and a list of all of them into dist/backups/
