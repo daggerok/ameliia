@@ -18,6 +18,7 @@ import { VisualView } from './ui/Boards';
 import { Guide, Lina, Pip } from './ui/Buddy';
 import { FIRST_SET, MAGIC_SET, MATH_SET, NEW_SET, PAINTINGS, PaintingView, magicOpen, openPaintings } from './ui/Paintings';
 import { Coach, type CoachStep } from './ui/Coach';
+import { ProgressFile } from './ui/ProgressFile';
 import { Notepad, START_VIEW, type PadTour, type Stroke, type View } from './ui/Notepad';
 import { KEY as STORAGE_KEY, askPersistent, exportFile, importFile, loadDb, loadLocal, newer, save, saveNow } from './storage';
 import { type Attention, type Step, IDLE_MS, TICK_MS, attention, shuffleWith, boredAsk, boredBonus } from './engine/attention';
@@ -1535,10 +1536,7 @@ const SettingsView: React.FC<{ g: GameState; setG: React.Dispatch<React.SetState
             <div className="rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 p-4"><div className="font-black mb-1">👨‍👩‍👧‍👦 {t.parents}</div><p className="text-sm font-medium text-slate-600 dark:text-slate-300 leading-relaxed">{t.parentsText}</p></div>
             <div className="rounded-2xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800 p-4 space-y-2">
                 <p className="text-sm font-medium text-slate-600 dark:text-slate-300 leading-relaxed">💾 {t.storageNote}</p>
-                <div className="grid grid-cols-2 gap-2">
-                    <button onClick={() => exportFile(g)} className={`${secondary} py-3 text-sm`}>⬇️ {t.exportBtn}</button>
-                    <label className={`${secondary} py-3 text-sm text-center cursor-pointer`}>⬆️ {t.importBtn}<input type="file" accept="application/json,.json" className="hidden" onChange={async e => { const file = e.target.files?.[0]; if (!file) return; const s = await importFile(file); if (s) { setG(s); alert(t.importOk); } else alert(t.importFail); e.target.value = ''; }} /></label>
-                </div>
+                <ProgressFile exportLabel={t.exportBtn} importLabel={t.importBtn} className={secondary} onExport={() => exportFile(g)} onImport={async file => { const s = await importFile(file); if (s) { setG(s); alert(t.importOk); } else alert(t.importFail); }} />
             </div>
             <button onClick={() => { if (confirm(t.resetConfirm)) setG({ ...newState(), lang: g.lang, theme: g.theme, sound: g.sound }); }} className="w-full p-3 rounded-2xl font-black bg-rose-100 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">{t.reset}</button>
         </div>
