@@ -16,6 +16,7 @@ import { type Period, type SkillRow, PERIODS, activeSkills, dayRows, itemsOf, sk
 import { kindName } from './engine/kinds';
 import { VisualView } from './ui/Boards';
 import { Guide, Lina, Pip } from './ui/Buddy';
+import { DARK_QUERY, isDarkTheme } from './theme';
 import { FIRST_SET, MAGIC_SET, MATH_SET, NEW_SET, PAINTINGS, PaintingView, magicOpen, openPaintings } from './ui/Paintings';
 import { Coach, type CoachStep } from './ui/Coach';
 import { ProgressFile } from './ui/ProgressFile';
@@ -34,7 +35,7 @@ const UI = {
         quizPassed: 'Quiz passed!', quizFailed: 'Not yet, let\'s read it once more', tryNew: 'Try a new task', backToTask: 'Back to my task', readAgain: 'Read again with new examples',
         howSolve: 'How to solve it', correct: 'Correct!', wrong: 'Not quite', stars: 'Stars', streak: 'Streak', today: 'Today', accuracy: 'Correct', quotient: 'Answer',
         remainder: 'R', empty: 'Type your answer first', pick: 'Choose an answer', startTest: 'Start the test', finish: 'Finish the test', result: 'Your result', gradeL: 'Grade',
-        time: 'Time', practiceMistakes: 'Practice my mistakes', back: 'Back', locked: 'Opens at', chapter: 'Chapter', read: 'Read', language: 'Language', theme: 'Theme',
+        time: 'Time', practiceMistakes: 'Practice my mistakes', back: 'Back', locked: 'Opens at', chapter: 'Chapter', read: 'Read', language: 'Language', theme: 'Theme', themeHelp: 'Light and Dark stay as chosen. Auto follows the setting of this device and changes with it.',
         sound: 'Sound', reset: 'Reset all progress', resetConfirm: 'Really delete all stars and progress?', parents: 'For Mom and Dad', minutes: 'min', goal: 'Daily goal', goalShort: 'Goal', goalPrep: 'Goal: this week\'s homework', goalPrepSub: 'Right answers for every kind of task of the homework, three each on the day it was given, plus the old skills due for a review', goalReview: 'Review day: old material', goalReviewSub: (n: number) => `No new homework today. ${n} right answers, the old skills due for a review first`, goalSub: (n: number) => `${n} right answers today`, goalDone: 'Goal done! Extra practice makes you even stronger',
         balance: 'Learning time', target: 'goal', skill: 'Skill', solved: 'Solved', reads: 'Theory', quizzes: 'Quizzes', review: 'Review', reviewToday: 'today', reviewEvery: (n: number) => (n === 0 ? 'ladder restarted, next step 1 day after a right answer' : `every ${n} ${n === 1 ? 'day' : 'days'}`), tests: 'Practice tests', noTests: 'No tests yet',
         period: { today: 'Today', week: '7 days', all: 'All time' } as Record<string, string>, repTasks: 'Tasks', repRight: 'Right', repWrong: 'Wrong', repHints: 'Hints', repDays: 'Days', repLogNote: (n: number) => `The log keeps the last ${n} tasks`,
@@ -88,7 +89,7 @@ const UI = {
         quizPassed: 'Викторина пройдена!', quizFailed: 'Пока не получилось, прочитаем ещё раз', tryNew: 'Новое задание', backToTask: 'Вернуться к заданию', readAgain: 'Прочитать ещё раз с новыми примерами',
         howSolve: 'Как решать', correct: 'Верно!', wrong: 'Не совсем', stars: 'Звёзды', streak: 'Серия', today: 'Сегодня', accuracy: 'Верно', quotient: 'Ответ',
         remainder: 'Ост.', empty: 'Сначала напиши ответ', pick: 'Выбери ответ', startTest: 'Начать тест', finish: 'Закончить тест', result: 'Твой результат', gradeL: 'Оценка',
-        time: 'Время', practiceMistakes: 'Потренировать ошибки', back: 'Назад', locked: 'Откроется при', chapter: 'Глава', read: 'Читать', language: 'Язык', theme: 'Тема',
+        time: 'Время', practiceMistakes: 'Потренировать ошибки', back: 'Назад', locked: 'Откроется при', chapter: 'Глава', read: 'Читать', language: 'Язык', theme: 'Тема', themeHelp: 'Светлая и Тёмная остаются как выбрано. Авто следует настройке этого устройства и меняется вместе с ней.',
         sound: 'Звук', reset: 'Сбросить весь прогресс', resetConfirm: 'Точно удалить все звёзды и прогресс?', parents: 'Для мамы и папы', minutes: 'мин', goal: 'Цель на день', goalShort: 'Цель', goalPrep: 'Цель: домашка этой недели', goalPrepSub: 'Верные ответы на каждый вид заданий из домашки, по три в день, когда её задали, плюс старые навыки, которым пора повториться', goalReview: 'День повторения: старое', goalReviewSub: (n: number) => `Сегодня нет новой домашки. ${n} верных ответов, сначала старые навыки, которым пора повториться`, goalSub: (n: number) => `${n} верных ответов за день`, goalDone: 'Цель выполнена! Дополнительная практика сделает тебя ещё сильнее',
         balance: 'Время учёбы', target: 'цель', skill: 'Навык', solved: 'Решено', reads: 'Теория', quizzes: 'Викторины', review: 'Повтор', reviewToday: 'сегодня', reviewEvery: (n: number) => (n === 0 ? 'лестница заново: следующий шаг через 1 день после верного ответа' : `раз в ${n} ${n === 1 ? 'день' : n < 5 ? 'дня' : 'дней'}`), tests: 'Пробные тесты', noTests: 'Тестов пока нет',
         period: { today: 'Сегодня', week: '7 дней', all: 'Всё время' } as Record<string, string>, repTasks: 'Заданий', repRight: 'Верно', repWrong: 'Ошибок', repHints: 'Подсказок', repDays: 'Дней', repLogNote: (n: number) => `Журнал хранит последние ${n} заданий`,
@@ -661,8 +662,13 @@ export const App: React.FC = () => {
         void loadDb().then(db => { const best = newer(firstLocal, db); if (best && best !== firstLocal) setG(best.state); });
     }, []);
     useEffect(() => {
-        const dark = g.theme === 'dark' || (g.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.classList.toggle('dark', dark);
+        // Auto follows the system setting live, no reload
+        const mq = window.matchMedia(DARK_QUERY);
+        const paint = () => document.documentElement.classList.toggle('dark', isDarkTheme(g.theme, mq.matches));
+        paint();
+        if (g.theme !== 'system') return;
+        mq.addEventListener('change', paint);
+        return () => mq.removeEventListener('change', paint);
     }, [g.theme]);
     useEffect(() => { document.title = lang === 'en' ? 'Math Quest with Lina' : 'Математический квест с Линой'; document.documentElement.lang = lang; }, [lang]);
     useEffect(() => { window.scrollTo({ top: 0 }); }, [screen, problem?.id]);
@@ -1529,7 +1535,7 @@ const SettingsView: React.FC<{ g: GameState; setG: React.Dispatch<React.SetState
     return (
         <div className={`${card} space-y-5`} data-testid="settings">
             <div><div className="text-xs font-black uppercase text-slate-400 mb-1.5">{t.language}</div><div className="grid grid-cols-2 gap-2">{(['en', 'ru'] as Lang[]).map(l => <button key={l} onClick={() => setG(s => ({ ...s, lang: l }))} className={opt(g.lang === l)}>{l === 'en' ? '🇺🇸 English' : '🇷🇺 Русский'}</button>)}</div></div>
-            <div><div className="text-xs font-black uppercase text-slate-400 mb-1.5">{t.theme}</div><div className="grid grid-cols-3 gap-2">{(['light', 'dark', 'system'] as const).map(m => <button key={m} onClick={() => setG(s => ({ ...s, theme: m }))} className={opt(g.theme === m)}>{m === 'light' ? `☀️ ${t.light}` : m === 'dark' ? `🌙 ${t.dark}` : `🌓 ${t.system}`}</button>)}</div></div>
+            <div><div className="text-xs font-black uppercase text-slate-400 mb-1.5">{t.theme}</div><div role="radiogroup" aria-label={t.theme} className="grid grid-cols-3 gap-2">{(['light', 'dark', 'system'] as const).map(m => <button key={m} role="radio" aria-checked={g.theme === m} onClick={() => setG(s => ({ ...s, theme: m }))} className={opt(g.theme === m)}>{m === 'light' ? `☀️ ${t.light}` : m === 'dark' ? `🌙 ${t.dark}` : `🌓 ${t.system}`}</button>)}</div><p className="text-xs font-bold text-slate-400 mt-1.5">{t.themeHelp}</p></div>
             <div><div className="text-xs font-black uppercase text-slate-400 mb-1.5">{t.sound}</div><button onClick={() => setG(s => ({ ...s, sound: !s.sound }))} className={`${opt(g.sound)} w-full`}>{g.sound ? `🔊 ${t.on}` : `🔇 ${t.off}`}</button></div>
             <button data-testid="replay-intro" onClick={() => { setG(s => ({ ...s, introSeen: false, playTourSeen: false, padTourSeen: false })); }} className={`${secondary} w-full py-3`}>👋 {t.howToPlay}</button>
             <div><div className="text-xs font-black uppercase text-slate-400 mb-1.5">📅 {t.testDate}</div><input type="date" value={g.testDate} onChange={e => setG(s => ({ ...s, testDate: e.target.value }))} className="w-full p-3 rounded-2xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 font-bold" /></div>

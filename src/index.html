@@ -6,6 +6,18 @@
     <meta name="version" content="v20261021-quest">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#6366f1">
+    <meta name="color-scheme" content="light dark">
+    <script id="theme-boot">
+        // No flash: set .dark before the first paint. The theme sits in the math_quest_v1 record (state.theme, or theme in the
+        // first bare build); same logic as isDarkTheme in src/theme.ts (tests/theme-inline.test.ts keeps both in step)
+        (function () {
+            var m = 'system';
+            try { var c = JSON.parse(localStorage.getItem('math_quest_v1') || 'null'); var v = c && (c.state ? c.state.theme : c.theme); if (v === 'light' || v === 'dark' || v === 'system') m = v; } catch (e) {}
+            var sys = false;
+            try { sys = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
+            document.documentElement.classList.toggle('dark', m === 'system' ? sys : m === 'dark');
+        })();
+    </script>
     <title>Math Quest with Lina</title>
     <link rel="icon" type="image/png" href="./favicon.png">
     <link rel="apple-touch-icon" sizes="180x180" href="./favicon.png">
