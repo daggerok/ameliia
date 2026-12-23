@@ -162,3 +162,10 @@
     /* a still poster: the divisions ask, the multiplications answer */
     .math-p2 { opacity: 0; }
 }
+
+/* owner 2026-12-23: an enabled button or link that shows a tooltip has the ? too; without one it keeps the pointer, switched off or a drag
+   handle it keeps its own. Its tooltip: its own `title` or data-tip, a data-tip host around it (a table head), one inside it. Out of the layers,
+   so it wins over cursor-pointer */
+:where(button, a[href], [role=button], summary):where(:not(:disabled, [aria-disabled=true], .cursor-grab)):is([title]:not([title=""]), [data-tip]:not([data-tip=""])),
+[data-tip]:not([data-tip=""]) :where(button, a[href], [role=button], summary):where(:not(:disabled, [aria-disabled=true], .cursor-grab)),
+:where(button, a[href], [role=button], summary):where(:not(:disabled, [aria-disabled=true], .cursor-grab)) :is([title]:not([title=""]), [data-tip]:not([data-tip=""]), svg:has(> title), svg *:has(> title)):where(:not(:disabled, .cursor-grab)) { cursor: help; }
