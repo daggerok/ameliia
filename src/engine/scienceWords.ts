@@ -29,8 +29,9 @@ export const BLANKS: Blank[] = [
     B('ex-gravity', 1, 'gravity', 'Ameliia lets go of a pencil and it falls to the floor. The force that pulls it down is ___.', 'Амелия отпускает карандаш, и он падает на пол. Сила, которая тянет его вниз, - это ___ (гравитация).'),
     B('ex-vibration', 1, 'vibration', 'A plucked guitar string moves quickly back and forth. That kind of motion is a ___.', 'Дёрнутая струна гитары быстро движется туда-сюда. Такое движение - это ___ (вибрация).', ['vibrations']),
     B('ex-rotation', 1, 'rotation', 'A merry-go-round spins around and around. Spinning around is a ___.', 'Карусель крутится и крутится. Вращение вокруг себя - это ___ (вращение).', ['rotations']),
-    B('ex-push', 1, 'push', 'Martin kicks a ball away from him. A kick is a ___.', 'Мартин бьёт по мячу, и мяч летит от него. Удар - это ___ (толчок).'),
-    B('ex-pull', 1, 'pull', 'Ameliia opens a drawer toward herself. That is a ___.', 'Амелия выдвигает ящик к себе. Это ___ (тяга).'),
+    // "this kind of force": a kick is a force too, so the sentence must leave room only for push or pull
+    B('ex-push', 1, 'push', 'Martin kicks a ball away from him. This kind of force is a ___.', 'Мартин бьёт по мячу, и мяч летит от него. Такая сила - это ___ (толчок).'),
+    B('ex-pull', 1, 'pull', 'Ameliia opens a drawer toward herself. This kind of force is a ___.', 'Амелия выдвигает ящик к себе. Такая сила - это ___ (тяга).'),
     B('ex-balanced', 1, 'balanced', 'In a tug of war both teams pull just as hard and the rope stays still. The forces are ___.', 'В перетягивании каната обе команды тянут одинаково, и канат стоит на месте. Силы ___ (уравновешены).', ['balanced forces']),
     B('ex-reference', 1, 'reference point', 'The big tree stays still, so it shows that the bus is moving. The tree is a ___.', 'Большое дерево стоит на месте, и по нему видно, что автобус едет. Дерево - это ___ (точка отсчёта).', ['reference points']),
     B('ex-relative', 1, 'relative motion', 'On a train Mom looks still to Ameliia, but she is moving for a person on the platform. That is ___.', 'В поезде мама для Амелии неподвижна, а для человека на платформе движется. Это ___ (относительное движение).'),

@@ -181,7 +181,8 @@ const makeMissing = (rng: Rng): Problem => {
         ...base, id: `${S}:missing:${top}:${bot}:${hide.join('')}`,
         prompt: L(`Insert the missing partial products of ${top} × ${bot} (use the box: ${bank.map(x => fmt(x, 'en')).join(', ')}). Then add to find the product.`,
             `Впиши пропущенные частичные произведения для ${top} × ${bot} (числа из рамки: ${bank.map(x => fmt(x, 'ru')).join('; ')}). Потом сложи и найди произведение.`),
-        answer: { kind: 'fill', layout: 'lines', values, lines },
+        // the two boxes have no labels, so the missing numbers are right in either order
+        answer: { kind: 'fill', layout: 'lines', values, lines, anyOrder: [[0, 1]] },
         steps: [
             X(n => `${bo} × ${to} = ${n(ps[0])}`), X(n => `${bo} × ${tt} = ${n(ps[1])}`), X(n => `${bt} × ${to} = ${n(ps[2])}`), X(n => `${bt} × ${tt} = ${n(ps[3])}`),
             X(n => `${ps.map(n).join(' + ')} = ${n(top * bot)}`),

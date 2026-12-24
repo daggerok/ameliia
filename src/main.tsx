@@ -14,6 +14,7 @@ import { type ReworkItem, type ReworkPick, reworkGroups, reworkId, reworkNext, r
 import { safeDiagnose } from './engine/diagnose';
 import { type Period, type SkillRow, PERIODS, activeSkills, dayRows, itemsOf, skillRows, summarize, testsOf, theoryOf, theoryRows } from './engine/progress';
 import { kindName } from './engine/kinds';
+import { readTyped, retype, tidyTyped } from './engine/typed';
 import { VisualView } from './ui/Boards';
 import { Guide, Lina, Pip } from './ui/Buddy';
 import { DARK_QUERY, isDarkTheme } from './theme';
@@ -34,7 +35,7 @@ const UI = {
         learn: 'Let\'s learn it with Lina', learnFirst: 'Read the theory first', readDone: 'I read it! Quiz time', notRead: 'You have not read the theory yet. Read it carefully, every example, and the quiz opens.', quiz: 'Mini quiz', question: 'Question', of: 'of',
         quizPassed: 'Quiz passed!', quizFailed: 'Not yet, let\'s read it once more', tryNew: 'Try a new task', backToTask: 'Back to my task', readAgain: 'Read again with new examples',
         howSolve: 'How to solve it', correct: 'Correct!', wrong: 'Not quite', stars: 'Stars', streak: 'Streak', today: 'Today', accuracy: 'Correct', quotient: 'Answer',
-        remainder: 'R', empty: 'Type your answer first', pick: 'Choose an answer', startTest: 'Start the test', finish: 'Finish the test', result: 'Your result', gradeL: 'Grade',
+        remainder: 'R', empty: 'Type your answer first', wholeOnly: 'Write a whole number, only digits: 45', pick: 'Choose an answer', startTest: 'Start the test', finish: 'Finish the test', result: 'Your result', gradeL: 'Grade',
         time: 'Time', practiceMistakes: 'Practice my mistakes', back: 'Back', locked: 'Opens at', chapter: 'Chapter', read: 'Read', language: 'Language', theme: 'Theme', themeHelp: 'Light and Dark stay as chosen. Auto follows the setting of this device and changes with it.',
         sound: 'Sound', reset: 'Reset all progress', resetConfirm: 'Really delete all stars and progress?', parents: 'For Mom and Dad', minutes: 'min', goal: 'Daily goal', goalShort: 'Goal', goalPrep: 'Goal: this week\'s homework', goalPrepSub: 'Right answers for every kind of task of the homework, three each on the day it was given, plus the old skills due for a review', goalReview: 'Review day: old material', goalReviewSub: (n: number) => `No new homework today. ${n} right answers, the old skills due for a review first`, goalSub: (n: number) => `${n} right answers today`, goalDone: 'Goal done! Extra practice makes you even stronger',
         balance: 'Learning time', target: 'goal', skill: 'Skill', solved: 'Solved', reads: 'Theory', quizzes: 'Quizzes', review: 'Review', reviewToday: 'today', reviewEvery: (n: number) => (n === 0 ? 'ladder restarted, next step 1 day after a right answer' : `every ${n} ${n === 1 ? 'day' : 'days'}`), tests: 'Practice tests', noTests: 'No tests yet',
@@ -88,7 +89,7 @@ const UI = {
         learn: 'Разберёмся вместе с Линой', learnFirst: 'Сначала прочитать теорию', readDone: 'Прочитала! К викторине', notRead: 'Ты ещё не прочитала теорию. Прочитай внимательно, каждый пример, и тогда откроется викторина.', quiz: 'Мини-викторина', question: 'Вопрос', of: 'из',
         quizPassed: 'Викторина пройдена!', quizFailed: 'Пока не получилось, прочитаем ещё раз', tryNew: 'Новое задание', backToTask: 'Вернуться к заданию', readAgain: 'Прочитать ещё раз с новыми примерами',
         howSolve: 'Как решать', correct: 'Верно!', wrong: 'Не совсем', stars: 'Звёзды', streak: 'Серия', today: 'Сегодня', accuracy: 'Верно', quotient: 'Ответ',
-        remainder: 'Ост.', empty: 'Сначала напиши ответ', pick: 'Выбери ответ', startTest: 'Начать тест', finish: 'Закончить тест', result: 'Твой результат', gradeL: 'Оценка',
+        remainder: 'Ост.', empty: 'Сначала напиши ответ', wholeOnly: 'Напиши целое число, только цифры: 45', pick: 'Выбери ответ', startTest: 'Начать тест', finish: 'Закончить тест', result: 'Твой результат', gradeL: 'Оценка',
         time: 'Время', practiceMistakes: 'Потренировать ошибки', back: 'Назад', locked: 'Откроется при', chapter: 'Глава', read: 'Читать', language: 'Язык', theme: 'Тема', themeHelp: 'Светлая и Тёмная остаются как выбрано. Авто следует настройке этого устройства и меняется вместе с ней.',
         sound: 'Звук', reset: 'Сбросить весь прогресс', resetConfirm: 'Точно удалить все звёзды и прогресс?', parents: 'Для мамы и папы', minutes: 'мин', goal: 'Цель на день', goalShort: 'Цель', goalPrep: 'Цель: домашка этой недели', goalPrepSub: 'Верные ответы на каждый вид заданий из домашки, по три в день, когда её задали, плюс старые навыки, которым пора повториться', goalReview: 'День повторения: старое', goalReviewSub: (n: number) => `Сегодня нет новой домашки. ${n} верных ответов, сначала старые навыки, которым пора повториться`, goalSub: (n: number) => `${n} верных ответов за день`, goalDone: 'Цель выполнена! Дополнительная практика сделает тебя ещё сильнее',
         balance: 'Время учёбы', target: 'цель', skill: 'Навык', solved: 'Решено', reads: 'Теория', quizzes: 'Викторины', review: 'Повтор', reviewToday: 'сегодня', reviewEvery: (n: number) => (n === 0 ? 'лестница заново: следующий шаг через 1 день после верного ответа' : `раз в ${n} ${n === 1 ? 'день' : n < 5 ? 'дня' : 'дней'}`), tests: 'Пробные тесты', noTests: 'Тестов пока нет',
@@ -288,8 +289,6 @@ const Steps: React.FC<{ steps: L10n[]; lang: Lang }> = ({ steps, lang }) => (
 // ========================================
 // ANSWER INPUT
 // ========================================
-const digitsOnly = (s: string) => s.replace(/[^\d]/g, '');
-
 // A strategy worksheet (Area Model, Distributive Property, Partial Products, Standard Algorithm).
 // Editable while she solves; with review it shows her numbers, green when right, red with the right number when wrong.
 const FillSheet: React.FC<{ answer: FillAnswer; lang: Lang; values?: string[]; setValue?: (i: number, v: string) => void; review?: number[] }> = ({ answer, lang, values, setValue, review }) => {
@@ -308,9 +307,18 @@ const FillSheet: React.FC<{ answer: FillAnswer; lang: Lang; values?: string[]; s
         }
         const input = (
             <input key={`b${i}`} data-testid={`blank-${i}`} inputMode="numeric" enterKeyHint="next" autoComplete="off" value={values?.[i] ?? ''} placeholder={size === 'carry' ? '' : '?'} maxLength={size ? 2 : undefined}
-                onChange={e => setValue?.(i, e.target.value)} aria-label={`blank ${i + 1}`}
+                onChange={e => {
+                    const el = e.target, next = retype(values?.[i] ?? '', el.value);
+                    if (next !== el.value) {
+                        // our separator goes away under her cursor: the cursor stays after the digit she typed, not at the end
+                        const at = el.value.slice(0, el.selectionStart ?? el.value.length).replace(/[,\s]/g, '').length;
+                        el.value = next;
+                        el.setSelectionRange(at, at);
+                    }
+                    setValue?.(i, next);
+                }} aria-label={`blank ${i + 1}`}
                 // a typed number gets its thousands separator: 1045 -> 1,045
-                onBlur={e => { const d = e.target.value.replace(/[^\d]/g, ''); if (d) setValue?.(i, fmt(Number(d), lang)); }}
+                onBlur={e => setValue?.(i, tidyTyped(e.target.value, lang))}
                 // Enter jumps to the next box in solving order (the order of the blanks); on the last box it checks the sheet
                 onKeyDown={e => {
                     if (e.key !== 'Enter') return;
@@ -327,8 +335,9 @@ const FillSheet: React.FC<{ answer: FillAnswer; lang: Lang; values?: string[]; s
     // sheet texts carry English thousands commas (3,578); Russian shows 3 578
     const local = (s: string) => (lang === 'ru' ? s.replace(/(\d),(?=\d{3}(?!\d))/g, '$1\u00a0') : s);
     const echo = (i: number) => {
-        const v = review ? review[i] : Number((values?.[i] ?? '').replace(/[^\d]/g, ''));
-        const shown = review ? (v === undefined || Number.isNaN(v) ? '?' : fmt(v, lang)) : (values?.[i] ? fmt(v, lang) : '?');
+        const typed = readTyped(values?.[i] ?? '');
+        const v = review ? review[i] : typed.kind === 'number' ? typed.value : NaN;
+        const shown = v === undefined || Number.isNaN(v) ? '?' : fmt(v, lang);
         return <span className="inline-block min-w-[2.5rem] px-1.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-indigo-700 dark:text-indigo-300 text-center">{shown}</span>;
     };
     const part = (p: FillPart, k: number) => (typeof p === 'string' ? <span key={k} className="whitespace-pre">{local(p)}</span>
@@ -418,21 +427,26 @@ const AnswerInput: React.FC<{ problem: Problem; lang: Lang; t: UIText; onSubmit:
     const [c, setC] = useState<number | null>(null);
     const [picked, setPicked] = useState<number[]>([]);
     const [blanks, setBlanks] = useState<string[]>(() => (problem.answer.kind === 'fill' ? problem.answer.values.map(() => '') : []));
-    const [warn, setWarn] = useState(false);
+    const [warn, setWarn] = useState<null | 'empty' | 'unclear'>(null);
+    const nudge = (why: 'empty' | 'unclear') => { setWarn(why); setTimeout(() => setWarn(w => (w === why ? null : w)), why === 'unclear' ? 4000 : 1800); };
     const ref = useRef<HTMLInputElement>(null);
     // a new task remounts this input (key = task id), so a fast first tap is never wiped by a late reset
     useEffect(() => { const id = setTimeout(() => ref.current?.focus({ preventScroll: true }), 80); return () => clearTimeout(id); }, []);
     const a = problem.answer;
     const submit = (e?: React.FormEvent) => {
         e?.preventDefault();
-        if (a.kind === 'choice') { if (c === null) { setWarn(true); setTimeout(() => setWarn(false), 1800); return; } onSubmit({ choice: c }); return; }
-        if (a.kind === 'multi') { if (!picked.length) { setWarn(true); setTimeout(() => setWarn(false), 1800); return; } onSubmit({ choices: [...picked].sort((x, y) => x - y) }); return; }
-        if (a.kind === 'word') { if (!v.trim()) { setWarn(true); setTimeout(() => setWarn(false), 1800); return; } onSubmit({ text: v.trim() }); return; }
-        // a carry of 0 may stay empty, like on paper
-        if (a.kind === 'fill') { const opt = a.layout === 'column' ? a.optional : []; if (blanks.some((x, i) => !digitsOnly(x) && !opt.includes(i))) { setWarn(true); setTimeout(() => setWarn(false), 1800); return; } onSubmit({ blanks: blanks.map(x => Number(digitsOnly(x))) }); return; }
-        if (!digitsOnly(v) || (a.kind === 'remainder' && !digitsOnly(r))) { setWarn(true); setTimeout(() => setWarn(false), 1800); return; }
-        if (a.kind === 'remainder') onSubmit({ q: Number(digitsOnly(v)), r: Number(digitsOnly(r)) });
-        else onSubmit({ value: Number(digitsOnly(v)) });
+        if (a.kind === 'choice') { if (c === null) { nudge('empty'); return; } onSubmit({ choice: c }); return; }
+        if (a.kind === 'multi') { if (!picked.length) { nudge('empty'); return; } onSubmit({ choices: [...picked].sort((x, y) => x - y) }); return; }
+        if (a.kind === 'word') { if (!v.trim()) { nudge('empty'); return; } onSubmit({ text: v.trim() }); return; }
+        // a carry of 0 may stay empty, like on paper; a box that is not a whole number is asked again and costs no try
+        const opt = a.kind === 'fill' && a.layout === 'column' ? a.optional : [];
+        const typed = (a.kind === 'fill' ? blanks : a.kind === 'remainder' ? [v, r] : [v]).map(readTyped);
+        if (typed.some((x, i) => x.kind === 'empty' && !opt.includes(i))) { nudge('empty'); return; }
+        if (typed.some(x => x.kind === 'unclear')) { nudge('unclear'); return; }
+        const ns = typed.map(x => (x.kind === 'number' ? x.value : 0));
+        if (a.kind === 'fill') onSubmit({ blanks: ns });
+        else if (a.kind === 'remainder') onSubmit({ q: ns[0], r: ns[1] });
+        else onSubmit({ value: ns[0] });
     };
     const box = 'p-3 md:p-4 text-center border-[3px] border-indigo-500 rounded-2xl text-2xl md:text-3xl font-black bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-4 focus:ring-indigo-500/20 shadow-md';
     return (
@@ -446,7 +460,7 @@ const AnswerInput: React.FC<{ problem: Problem; lang: Lang; t: UIText; onSubmit:
                     <button type="button" data-testid="notepad-open" onClick={() => setPad('open')} className={`${secondary} min-h-11 px-4 py-2 text-sm`}>✏️ {t.notepadOpen}{strokes.length ? ` · ${strokes.length} ${t.notepadHas}` : ''}</button>
                 </div>
             )}
-            {warn && <div className="text-center text-rose-500 font-bold animate-bounce-in">⚠️ {a.kind === 'choice' || a.kind === 'multi' ? t.pick : a.kind === 'fill' ? t.fillAll : t.empty}</div>}
+            {warn && <div data-testid="answer-warn" className="text-center text-rose-500 font-bold animate-bounce-in">⚠️ {warn === 'unclear' ? t.wholeOnly : a.kind === 'choice' || a.kind === 'multi' ? t.pick : a.kind === 'fill' ? t.fillAll : t.empty}</div>}
             {a.kind === 'fill' ? (
                 <FillSheet answer={a} lang={lang} values={blanks} setValue={(i, x) => setBlanks(bs => bs.map((y, k) => (k === i ? x : y)))} />
             ) : a.kind === 'word' ? (
