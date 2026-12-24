@@ -307,7 +307,16 @@ const FillSheet: React.FC<{ answer: FillAnswer; lang: Lang; values?: string[]; s
         }
         const input = (
             <input key={`b${i}`} data-testid={`blank-${i}`} inputMode="numeric" enterKeyHint="next" autoComplete="off" value={values?.[i] ?? ''} placeholder={size === 'carry' ? '' : '?'} maxLength={size ? 2 : undefined}
-                onChange={e => setValue?.(i, retype(values?.[i] ?? '', e.target.value))} aria-label={`blank ${i + 1}`}
+                onChange={e => {
+                    const el = e.target, next = retype(values?.[i] ?? '', el.value);
+                    if (next !== el.value) {
+                        // our separator goes away under her cursor: the cursor stays after the digit she typed, not at the end
+                        const at = el.value.slice(0, el.selectionStart ?? el.value.length).replace(/[,\s]/g, '').length;
+                        el.value = next;
+                        el.setSelectionRange(at, at);
+                    }
+                    setValue?.(i, next);
+                }} aria-label={`blank ${i + 1}`}
                 // a typed number gets its thousands separator: 1045 -> 1,045
                 onBlur={e => setValue?.(i, tidyTyped(e.target.value, lang))}
                 // Enter jumps to the next box in solving order (the order of the blanks); on the last box it checks the sheet
