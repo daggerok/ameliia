@@ -34,6 +34,12 @@ const nearCompat = (rng: Rng, compat: readonly number[]) => {
     const c = pick(rng, compat);
     return { c, a: c + pick(rng, [-2, -1, 1, 2]) };
 };
+// a number that rounds to a ten without another compatible number next to it: 23 is closer to 25 than to 20
+const farFromCompat = (rng: Rng, lo: number, hi: number) => {
+    let x = plain(rng, lo, hi);
+    while (Math.abs(x - 25) <= 2 || Math.abs(x - 75) <= 2) x = plain(rng, lo, hi);
+    return x;
+};
 const r10 = (x: number) => roundTo(x, 10);
 const roundSteps = (a: number, b: number): L10n[] => {
     const ra = r10(a), rb = r10(b);
@@ -51,7 +57,7 @@ const ROUND_HINT = L('Round each number to the nearest ten, multiply the front d
 
 const makeGuided = (rng: Rng): Problem => {
     const { c, a } = nearCompat(rng, [25, 25, 50, 75]);
-    const b = plain(rng, 12, 89), rb = r10(b), p = c * rb;
+    const b = farFromCompat(rng, 12, 89), rb = r10(b), p = c * rb;
     const flip = rng() < 0.3;
     const expr = flip ? `${b} × ${a}` : `${a} × ${b}`;
     const lines: FillLine[] = [

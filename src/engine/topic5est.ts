@@ -161,8 +161,8 @@ const makeTable = (rng: Rng): Problem => {
     const lines: FillLine[] = rows.map((r, i) => ({ label: L(`${r.color.en}, about`, `${r.color.ru}, примерно`), parts: [B(i)] }));
     return {
         ...base, id: `${S}:table:${tableId(rows)}`,
-        prompt: L(`Bob and Kate are making bracelets to sell at a craft fair. The table shows how many beads they have of each color and how many beads one bracelet takes: ${tableText(rows, 'en')}. Determine about how many bracelets Bob and Kate can make with each color of bead. Complete the table.`,
-            `Боб и Кейт делают браслеты для ярмарки. В таблице сколько у них бусин каждого цвета и сколько бусин уходит на один браслет: ${tableText(rows, 'ru')}. Определи, сколько примерно браслетов Боб и Кейт могут сделать из бусин каждого цвета. Заполни таблицу.`),
+        prompt: L(`Bob and Kate are making bracelets to sell at a craft fair. The table shows how many beads they have of each color and how many beads one bracelet takes: ${tableText(rows, 'en')}. Determine about how many bracelets Bob and Kate can make with each color of bead: for each color take the compatible number closest to the beads that the beads per bracelet divide with a basic fact (× 1 to × 9, with zeros). Complete the table.`,
+            `Боб и Кейт делают браслеты для ярмарки. В таблице сколько у них бусин каждого цвета и сколько бусин уходит на один браслет: ${tableText(rows, 'ru')}. Определи, сколько примерно браслетов Боб и Кейт могут сделать из бусин каждого цвета: для каждого цвета возьми удобное число, ближайшее к числу бусин, которое делится на «бусин на браслет» по таблице (от × 1 до × 9, с нулями). Заполни таблицу.`),
         answer: { kind: 'fill', layout: 'lines', values: rows.map(r => compatibleBig(r.beads, r.per).q), lines },
         steps: [
             L('Beads of a color ÷ beads per bracelet = bracelets. "About" means estimate with a compatible number.', 'Бусины одного цвета ÷ бусины на один браслет = браслеты. «Примерно» значит прикинь удобным числом.'),

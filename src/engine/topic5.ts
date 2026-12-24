@@ -101,9 +101,14 @@ const estHint = (n: number, d: number): L10n => {
         : L(`Count by ${unit}s (${unit}, ${2 * unit}, ${3 * unit} ...) and stop at the one closest to ${n}. Then the basic fact, and keep the zero!`,
             `Считай по ${unit} (${unit}, ${2 * unit}, ${3 * unit} ...) и остановись на числе, ближайшем к ${n}. Потом табличный пример, и не теряй ноль!`);
 };
-const estAsk = (n: number, d: number): L10n => compatible(n, d).unit === d
-    ? L(`use a compatible number close to ${n} that ${d} divides exactly`, `возьми удобное число рядом с ${n}, которое делится на ${d} без остатка`)
-    : L(`use a compatible number close to ${n} that ends in 0 and divides by ${d} with a basic fact`, `возьми удобное число рядом с ${n}, которое оканчивается на 0 и делится на ${d} по таблице`);
+// how to estimate, said in the task itself: another estimate may be good too, but the task takes one number
+// names: words instead of a number she has to find first (the miles left, the number of friends)
+const estAsk = (n: number, d: number, names: { n?: L10n; d?: L10n } = {}): L10n => {
+    const from = names.n ?? L(`${n}`, `${n}`), by = names.d ?? L(`${d}`, `${d}`);
+    return compatible(n, d).unit === d
+        ? L(`use the compatible number closest to ${from.en} that divides by ${by.en} with no remainder`, `возьми удобное число, ближайшее к ${from.ru}, которое делится на ${by.ru} без остатка`)
+        : L(`use the compatible number closest to ${from.en} that ends in 0 and divides by ${by.en} with a basic fact`, `возьми удобное число, ближайшее к ${from.ru}, которое оканчивается на 0 и делится на ${by.ru} по таблице`);
+};
 
 // ---------- 5-1 problems 1-4: a pattern of basic fact and place value ----------
 
@@ -294,12 +299,12 @@ const makeStory = (rng: Rng): Problem => {
     const ctx = pick(rng, ['presents', 'album', 'book'] as const);
     if (ctx === 'presents') {
         const { n, d } = estPair(rng, [2, 3, 4]);
-        const names = shuffle(rng, FRIENDS).slice(0, d), q = compatible(n, d).q;
+        const names = shuffle(rng, FRIENDS).slice(0, d), q = compatible(n, d).q, ask = estAsk(n, d, { d: L('the number of friends', 'число подруг') });
         const join = (lang: 0 | 1) => `${names.slice(0, -1).map(x => x[lang]).join(', ')} ${lang ? 'и' : 'and'} ${names[d - 1][lang]}`;
         return {
             ...base, id: `${S}:story:presents:${n}:${d}`,
-            prompt: L(`Franny's to-do list: buy presents for ${join(0)}. Franny wants to spend an equal amount of money on the presents for her friends. If she has $${n}, about how much money can she spend on each present?`,
-                `Список дел Фрэнни: купить подарки для ${join(1)}. Фрэнни хочет потратить на подарок каждой подруге одинаково. Если у неё $${n}, сколько примерно она может потратить на каждый подарок?`),
+            prompt: L(`Franny's to-do list: buy presents for ${join(0)}. Franny wants to spend an equal amount of money on the presents for her friends. If she has $${n}, about how much money can she spend on each present? To estimate, ${ask.en}.`,
+                `Список дел Фрэнни: купить подарки для ${join(1)}. Фрэнни хочет потратить на подарок каждой подруге одинаково. Если у неё $${n}, сколько примерно она может потратить на каждый подарок? Для прикидки ${ask.ru}.`),
             answer: { kind: 'number', value: q },
             steps: [
                 L(`Count the friends on the list: ${names.map(x => x[0]).join(', ')}. That is ${d} presents, so divide by ${d}.`, `Сосчитай подруг в списке: ${names.map(x => x[1]).join(', ')}. Это ${d} ${ruPlural(d, 'подарок', 'подарка', 'подарков')}, значит дели на ${d}.`),
@@ -311,12 +316,12 @@ const makeStory = (rng: Rng): Problem => {
         };
     }
     const { n, d } = estPair(rng, ctx === 'album' ? [3, 4, 5, 6] : [3, 4, 5, 6, 7]);
-    const q = compatible(n, d).q;
+    const q = compatible(n, d).q, ask = estAsk(n, d);
     const prompt = ctx === 'album'
-        ? L(`Franny's to-do list: put ${n} pictures in a photo album. She has ${d} pages left in the album. About how many pictures can she place on each remaining page?`,
-            `Список дел Фрэнни: вклеить ${n} ${ruPlural(n, 'фотографию', 'фотографии', 'фотографий')} в альбом. В альбоме осталось ${d} ${ruPlural(d, 'страница', 'страницы', 'страниц')}. Сколько примерно фотографий она может вклеить на каждую страницу?`)
-        : L(`Franny's to-do list: finish reading ${n} pages of a book. Franny plans to spend ${d} hours reading. About how many pages would she need to read each hour to finish the book?`,
-            `Список дел Фрэнни: дочитать ${n} ${ruPlural(n, 'страницу', 'страницы', 'страниц')} книги. Фрэнни будет читать ${d} ${ruPlural(d, 'час', 'часа', 'часов')}. Сколько примерно страниц в час ей нужно читать, чтобы закончить книгу?`);
+        ? L(`Franny's to-do list: put ${n} pictures in a photo album. She has ${d} pages left in the album. About how many pictures can she place on each remaining page? To estimate, ${ask.en}.`,
+            `Список дел Фрэнни: вклеить ${n} ${ruPlural(n, 'фотографию', 'фотографии', 'фотографий')} в альбом. В альбоме осталось ${d} ${ruPlural(d, 'страница', 'страницы', 'страниц')}. Сколько примерно фотографий она может вклеить на каждую страницу? Для прикидки ${ask.ru}.`)
+        : L(`Franny's to-do list: finish reading ${n} pages of a book. Franny plans to spend ${d} hours reading. About how many pages would she need to read each hour to finish the book? To estimate, ${ask.en}.`,
+            `Список дел Фрэнни: дочитать ${n} ${ruPlural(n, 'страницу', 'страницы', 'страниц')} книги. Фрэнни будет читать ${d} ${ruPlural(d, 'час', 'часа', 'часов')}. Сколько примерно страниц в час ей нужно читать, чтобы закончить книгу? Для прикидки ${ask.ru}.`);
     return {
         ...base, id: `${S}:story:${ctx}:${n}:${d}`, prompt,
         answer: { kind: 'number', value: q },
@@ -335,11 +340,11 @@ const makeTwoStep = (rng: Rng): Problem => {
     if (rng() < 0.5) {
         // Deon's bike goal: the miles left ÷ the days left
         const { n: r, d } = estPair(rng, [3, 4, 5, 6]);
-        const done = int(rng, 100, 200), goal = done + r, q = compatible(r, d).q;
+        const done = int(rng, 100, 200), goal = done + r, q = compatible(r, d).q, ask = estAsk(r, d, { n: L('the miles left', 'числу оставшихся миль') });
         return {
             ...base, id: `${S}:twostep:bike:${goal}:${done}:${d}`,
-            prompt: L(`Deon set a goal to ride his bicycle ${goal} miles in a month. He has biked ${done} miles so far. If there are ${d} days left in the month, about how many miles should Deon ride each day to reach his goal?`,
-                `Деон решил проехать на велосипеде ${goal} ${ruPlural(goal, 'милю', 'мили', 'миль')} за месяц. Пока он проехал ${done} ${ruPlural(done, 'милю', 'мили', 'миль')}. До конца месяца осталось ${d} ${ruPlural(d, 'день', 'дня', 'дней')}. Сколько примерно миль в день ему нужно проезжать, чтобы выполнить цель?`),
+            prompt: L(`Deon set a goal to ride his bicycle ${goal} miles in a month. He has biked ${done} miles so far. If there are ${d} days left in the month, about how many miles should Deon ride each day to reach his goal? To estimate, ${ask.en}.`,
+                `Деон решил проехать на велосипеде ${goal} ${ruPlural(goal, 'милю', 'мили', 'миль')} за месяц. Пока он проехал ${done} ${ruPlural(done, 'милю', 'мили', 'миль')}. До конца месяца осталось ${d} ${ruPlural(d, 'день', 'дня', 'дней')}. Сколько примерно миль в день ему нужно проезжать, чтобы выполнить цель? Для прикидки ${ask.ru}.`),
             answer: { kind: 'number', value: q },
             steps: [
                 L(`Step 1, the miles still left: ${goal} − ${done} = ${r}.`, `Шаг 1, сколько миль осталось: ${goal} − ${done} = ${r}.`),
@@ -353,15 +358,15 @@ const makeTwoStep = (rng: Rng): Problem => {
     }
     // Wayne's marbles: about how many each friend gets, and exactly how many are left
     const { n: give, d } = estPair(rng, [3, 4]);
-    const left = 10 * int(rng, 10, 30) + pick(rng, [0, 0, int(rng, 1, 9)]), has = give + left, q = compatible(give, d).q;
+    const left = 10 * int(rng, 10, 30) + pick(rng, [0, 0, int(rng, 1, 9)]), has = give + left, q = compatible(give, d).q, ask = estAsk(give, d);
     const lines: FillLine[] = [
         { label: L('About how many to each friend', 'Примерно сколько каждому другу'), parts: [B(0)] },
         { label: L('Marbles left', 'Шариков осталось'), parts: [B(1)] },
     ];
     return {
         ...base, id: `${S}:twostep:marbles:${has}:${give}:${d}`,
-        prompt: L(`Wayne has ${has} marbles. He gives away ${give} of the marbles equally to ${d} friends. About how many marbles will Wayne give each friend? How many marbles does Wayne have left?`,
-            `У Уэйна ${has} ${ruPlural(has, 'шарик', 'шарика', 'шариков')}. Он отдаёт ${give} ${ruPlural(give, 'шарик', 'шарика', 'шариков')} поровну ${d} друзьям. Сколько примерно шариков получит каждый друг? Сколько шариков останется у Уэйна?`),
+        prompt: L(`Wayne has ${has} marbles. He gives away ${give} of the marbles equally to ${d} friends. About how many marbles will Wayne give each friend? To estimate, ${ask.en}. How many marbles does Wayne have left?`,
+            `У Уэйна ${has} ${ruPlural(has, 'шарик', 'шарика', 'шариков')}. Он отдаёт ${give} ${ruPlural(give, 'шарик', 'шарика', 'шариков')} поровну ${d} друзьям. Сколько примерно шариков получит каждый друг? Для прикидки ${ask.ru}. Сколько шариков останется у Уэйна?`),
         answer: { kind: 'fill', layout: 'lines', values: [q, left], lines },
         steps: [
             L(`Each friend: ${give} ÷ ${d}, "about" means estimate.`, `Каждому другу: ${give} ÷ ${d}, «примерно» значит прикинь.`),
