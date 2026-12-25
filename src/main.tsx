@@ -866,7 +866,7 @@ export const App: React.FC = () => {
         // every few tasks a multiplication fact from memory, in Play and in the homework alike
         const p = !FORCED_SKILL && factDue(g) ? nextFact(g, rng) : nextProblem(g, rng, FORCED_SKILL ?? skill, { kind: FORCED_SKILL ? undefined : kind, day: today() });
         const st = g.skills[p.skill];
-        if (st.needsTheory || (f === 'prep' && st.theoryReads === 0)) { setProblem(p); setAttempt({ hint: false, wrong: false, afterLearn: true, start: Date.now(), result: null }); if (st.needsTheory) setBanner({ en: UI.en.reviewFirst, ru: UI.ru.reviewFirst }); openTheory(p.skill, 'due'); return; }
+        if (st.needsTheory || (f === 'prep' && st.theoryReads === 0 && p.skill !== 'mult-facts')) { setProblem(p); setAttempt({ hint: false, wrong: false, afterLearn: true, start: Date.now(), result: null }); if (st.needsTheory) setBanner({ en: UI.en.reviewFirst, ru: UI.ru.reviewFirst }); openTheory(p.skill, 'due'); return; }
         startProblem(p);
     };
     const play = () => {

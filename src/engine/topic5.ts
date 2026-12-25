@@ -384,7 +384,7 @@ const makeTwoStep = (rng: Rng): Problem => {
 const makeEnough = (rng: Rng): Problem => {
     const { n, d: g } = estPair(rng, [4, 5, 6, 7, 8]);
     const { c, q: est } = compatible(n, g), need = Math.ceil(n / g), enough = rng() < 0.5;
-    const k = enough ? Math.max(need, est) + int(rng, 2, 6) : Math.min(need, est) - int(rng, 2, 6);
+    const k = enough ? Math.max(need, est) + int(rng, 2, 6) : Math.max(2, Math.min(need, est) - int(rng, 2, 6));
     const right = enough
         ? W(x => `Yes: ${x(n)} is about ${x(c)}, ${x(c)} ÷ ${g} = ${est} bags are needed, and ${k} bags are more. Check: ${k} × ${g} = ${x(k * g)} ears`, x => `Да: ${x(n)} - это примерно ${x(c)}, нужно ${x(c)} ÷ ${g} = ${est}, а пакетов ${k}, больше. Проверка: ${k} × ${g} = ${x(k * g)}`)
         : W(x => `No: ${x(n)} is about ${x(c)}, ${x(c)} ÷ ${g} = ${est} bags are needed, and ${k} bags are fewer. Check: ${k} × ${g} = ${x(k * g)} ears`, x => `Нет: ${x(n)} - это примерно ${x(c)}, нужно ${x(c)} ÷ ${g} = ${est}, а пакетов только ${k}, меньше. Проверка: ${k} × ${g} = ${x(k * g)}`);

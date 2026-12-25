@@ -121,6 +121,8 @@ export const normalize = (raw: unknown): GameState => {
     const rawSkills = (raw as Partial<GameState>).skills ?? {};
     for (const k of ALL_SKILLS) s.skills[k] = { ...emptyStat(), ...(rawSkills as Record<string, SkillStat>)[k] };
     s.painting = { ...base.painting, ...(s.painting ?? {}) };
+    // a memory fact is never sent to theory; an older build did that after a mistake in a practice test
+    s.skills['mult-facts'].needsTheory = false;
     s.sinceFact = s.sinceFact ?? 0;
     s.factMiss = s.factMiss ?? {};
     s.theoryLog = s.theoryLog ?? [];
@@ -219,7 +221,7 @@ export const AGAIN = 2;
 export type Homework = { id: string; title: L10n; sub: L10n; given: string; until?: string; first: number; again: number; plan: [SkillId, string[]][]; more?: string[] };
 export const HOMEWORKS: Homework[] = [
     {
-        id: 'topic3', given: '2026-10-19', first: 1, again: 1, plan: PREP_PLAN,
+        id: 'topic3', given: '2026-10-19', until: '2026-10-23', first: 1, again: 1, plan: PREP_PLAN,
         title: L('Test prep: Topic 3 and Science Chapter 2', 'К тесту: Topic 3 и наука, глава 2'),
         sub: L('Multiplying by 1-digit numbers, mental math, select all, word problems, forces and speed. Theory first, then tasks', 'Умножение на однозначное, устный счёт, «выбери все», задачи, силы и скорость. Сначала теория, потом задания'),
     },
@@ -625,7 +627,7 @@ export const applyTest = (prev: GameState, problems: Problem[], results: boolean
     const wrong = problems.filter((_, i) => !results[i]).map(p => p.skill);
     problems.forEach(p => remember(state, p.id));
     // a mistake in the test sends that skill to theory and quiz next time it shows up, and back to the first step of the review ladder
-    wrong.forEach(s => { state.skills[s].needsTheory = true; state.skills[s].rightStreak = 0; if (day) reviewWrong(state.skills[s], day); });
+    wrong.forEach(s => { state.skills[s].needsTheory = s !== 'mult-facts'; state.skills[s].rightStreak = 0; if (day) reviewWrong(state.skills[s], day); });
     const score = results.filter(Boolean).length;
     state.tests = [...state.tests, { t: Date.now(), score, total: problems.length, sec: Math.round(sec), wrong }].slice(-50);
     // every test answer goes to the log too, with the time of the whole test shared out
