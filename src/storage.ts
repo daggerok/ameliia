@@ -90,7 +90,3 @@ export const exportFile = (state: GameState) => {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
-
-export const importFile = async (file: File): Promise<GameState | null> => {
-    try { return unwrap(JSON.parse(await file.text()))?.state ?? null; } catch { return null; }
-};
