@@ -1787,3 +1787,31 @@ describe('Lesson 5-5 homework: use partial quotients to divide', () => {
         for (const k of KINDS_5_3) expect(t.filter(p => p.skill === 'est-quot' && kindOf(p) === k).length).toBe(1);
     });
 });
+
+describe('review findings AM-6, AM-8, AM-9', () => {
+    test('enough bags: Tessa never has fewer than 2 bags', () => {
+        for (let seed = 1; seed <= 3000; seed++) {
+            const d = makeProblem('div-mental', makeRng(seed), 'enough').data as { n: number; g: number; k: number; enough: number };
+            expect(d.k).toBeGreaterThanOrEqual(2);
+            expect(d.k * d.g >= d.n).toBe(d.enough === 1);
+        }
+    });
+    test('the Topic 3 test prep ends on its own day, a new test date does not bring it back', () => {
+        const s = { ...newState(), testDate: '2027-01-15' };
+        expect(activeHomework(s, '2026-10-23').map(h => h.id)).toEqual(['topic3']);
+        expect(activeHomework(s, '2026-12-24')).toEqual([]);
+        expect(dailyGoal(s, '2026-12-24').homework).toBe(false);
+    });
+    test('a memory fact missed in a practice test is not sent to theory, and an old save forgets that it was', () => {
+        const t = applyTest(newState(), [makeProblem('mult-facts', makeRng(1))], [false], 5, '2026-12-24');
+        expect(t.skills['mult-facts'].needsTheory).toBe(false);
+        t.skills['mult-facts'].needsTheory = true;
+        expect(normalize(t).skills['mult-facts'].needsTheory).toBe(false);
+    });
+    test('the quiz of the multiplication facts asks only multiplication facts', () => {
+        for (let seed = 1; seed <= 200; seed++) {
+            const quiz = buildQuiz('mult-facts', makeRng(seed), new Set());
+            expect(quiz.map(p => p.id.startsWith('mult-facts:'))).toEqual([true, true, true]);
+        }
+    });
+});
