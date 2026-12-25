@@ -1,6 +1,7 @@
 /// <reference lib="esnext" />
 import * as React from 'react';
 import { useEffect, useRef, useState } from 'react';
+import { watchScrollFade } from '../scroll-fade';
 import { Coach, type CoachStep } from './Coach';
 
 // A scratch pad for solving with a finger: grid paper, three pens, an eraser, undo and clear.
@@ -156,7 +157,9 @@ export const Notepad: React.FC<{ strokes: Stroke[]; setStrokes: (s: Stroke[]) =>
                 </span>
                 <button type="button" data-testid="notepad-close" onClick={onClose} className="ml-auto px-5 h-11 rounded-xl bg-indigo-600 text-white font-black active:scale-95">{labels.done} ✓</button>
             </div>
-            <div className="bg-amber-50 dark:bg-slate-900 px-4 py-2 text-sm md:text-base font-bold text-slate-700 dark:text-slate-200 whitespace-pre-line max-h-28 overflow-y-auto border-b border-amber-200 dark:border-slate-700">{prompt}</div>
+            <div className="bg-amber-50 dark:bg-slate-900 border-b border-amber-200 dark:border-slate-700">
+                <div ref={watchScrollFade} className="px-4 py-2 text-sm md:text-base font-bold text-slate-700 dark:text-slate-200 whitespace-pre-line max-h-28 overflow-y-auto">{prompt}</div>
+            </div>
             <div ref={box} className="relative flex-1 bg-white rounded-b-3xl overflow-hidden" style={{ backgroundImage: 'linear-gradient(#e0e7ff 1px, transparent 1px), linear-gradient(90deg, #e0e7ff 1px, transparent 1px)', backgroundSize: `${GRID * view.z}px ${GRID * view.z}px`, backgroundPosition: `${view.x}px ${view.y}px` }}>
                 <canvas ref={canvas} data-testid="notepad-canvas" data-strokes={strokes.length} className={`absolute inset-0 touch-none ${pen === HAND ? 'cursor-grab' : 'cursor-crosshair'}`} style={{ touchAction: 'none' }}
                     onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up} onLostPointerCapture={up} />
