@@ -22,7 +22,7 @@ import { FIRST_SET, MAGIC_SET, MATH_SET, NEW_SET, PAINTINGS, PaintingView, magic
 import { Coach, type CoachStep } from './ui/Coach';
 import { ProgressFile } from './ui/ProgressFile';
 import { Notepad, START_VIEW, type PadTour, type Stroke, type View } from './ui/Notepad';
-import { KEY as STORAGE_KEY, askPersistent, exportFile, loadDb, loadLocal, newer, save, saveNow } from './storage';
+import { KEY as STORAGE_KEY, OLD_KEY, askPersistent, exportFile, loadDb, loadLocal, newer, save, saveNow } from './storage';
 import { importProgress } from './progressCheck';
 import { type Attention, type Step, IDLE_MS, TICK_MS, attention, shuffleWith, boredAsk, boredBonus } from './engine/attention';
 
@@ -664,7 +664,7 @@ export const App: React.FC = () => {
             const other = loadLocal();
             if (other && other.savedAt > savedAt.current) { fromOther.current = true; savedAt.current = other.savedAt; setG(other.state); }
         };
-        const onStorage = (e: StorageEvent) => { if (e.key === STORAGE_KEY) pull(); };
+        const onStorage = (e: StorageEvent) => { if (e.key === STORAGE_KEY || e.key === OLD_KEY) pull(); };
         const onVisible = () => { if (document.visibilityState === 'visible') pull(); };
         window.addEventListener('storage', onStorage);
         document.addEventListener('visibilitychange', onVisible);

@@ -1,6 +1,6 @@
 /// <reference lib="esnext" />
 import { type FillLine, type FillPart, type L10n, type Problem, type Rng, L, choice, fmt, int, multi, pick, pickStyle, ruPlural } from './core';
-import { roundTo } from './estimation';
+import { isCloseEstimate, roundTo } from './estimation';
 import { AMELIIA } from './words';
 
 // Topic 4, Lesson 4-5 of her class (Savvas enVision "Area Models and Partial Products"),
@@ -61,8 +61,11 @@ const addLine = (ps: number[], total: number): L10n => {
 };
 const checkLine = (a: number, b: number): L10n => {
     const ra = roundTo(a, 10), rb = roundTo(b, 10);
-    return L(`Check with an estimate: ${a} × ${b} is about ${ra} × ${rb} = ${fmt(ra * rb, 'en')}, close to ${fmt(a * b, 'en')} ✓`,
-        `Проверь прикидкой: ${a} × ${b} - это примерно ${ra} × ${rb} = ${fmt(ra * rb, 'ru')}, близко к ${fmt(a * b, 'ru')} ✓`);
+    return isCloseEstimate(a * b, ra * rb)
+        ? L(`Check with an estimate: ${a} × ${b} is about ${ra} × ${rb} = ${fmt(ra * rb, 'en')}, close to ${fmt(a * b, 'en')} ✓`,
+            `Проверь прикидкой: ${a} × ${b} - это примерно ${ra} × ${rb} = ${fmt(ra * rb, 'ru')}, близко к ${fmt(a * b, 'ru')} ✓`)
+        : L(`Check with an estimate: ${a} × ${b} is about ${ra} × ${rb} = ${fmt(ra * rb, 'en')}, and the exact product is ${fmt(a * b, 'en')}. This estimate is rough: rounding changed the numbers a lot.`,
+            `Проверь прикидкой: ${a} × ${b} - это примерно ${ra} × ${rb} = ${fmt(ra * rb, 'ru')}, а точное произведение ${fmt(a * b, 'ru')}. Эта прикидка грубая: округление сильно изменило числа.`);
 };
 const areaSteps = (a: number, b: number): L10n[] => {
     const bx = boxes(a, b);
