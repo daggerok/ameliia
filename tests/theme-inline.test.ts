@@ -4,7 +4,7 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { newState } from '../src/engine/game';
-import { KEY, loadLocal } from '../src/storage';
+import { KEY, OLD_KEY, loadLocal } from '../src/storage';
 import { isDarkTheme } from '../src/theme';
 
 // The inline <head> script of src/index.html must agree with src/theme.ts and with how storage.ts reads the saved record
@@ -32,9 +32,32 @@ const bare = (theme: string) => JSON.stringify({ ...newState(), theme });
 
 describe('theme boot script = src/theme.ts', () => {
     test('key name is the one storage.ts saves under', () => {
-        expect(KEY).toBe('math_quest_v1');
+        expect(KEY).toBe('ameliia_math_quest_v1');
+        expect(OLD_KEY).toBe('math_quest_v1');
         expect(code).toContain(`'${KEY}'`);
+        expect(code).toContain(`'${OLD_KEY}'`);
     });
+    const at = (savedAt: number, theme: string) => JSON.stringify({ savedAt, state: { ...newState(), theme } });
+    const both: Array<[string, string | null, string | null, string]> = [
+        ['only the old key', null, at(1, 'dark'), 'dark'],
+        ['the new key is newer', at(2, 'light'), at(1, 'dark'), 'light'],
+        ['the old key is newer', at(1, 'light'), at(2, 'dark'), 'dark'],
+        ['a tie goes to the new key', at(1, 'light'), at(1, 'dark'), 'light'],
+        ['junk in the new key', 'not json', at(1, 'dark'), 'dark'],
+    ];
+    for (const [name, fresh, old, theme] of both) {
+        test(`progress: ${name}`, () => {
+            const store = { getItem: (k: string) => (k === KEY ? fresh : k === OLD_KEY ? old : null) };
+            const g = globalThis as { localStorage?: unknown };
+            const before = g.localStorage;
+            g.localStorage = store;
+            try { expect(loadLocal()?.state.theme).toBe(theme as 'light' | 'dark'); } finally { g.localStorage = before; }
+            const classes = new Set<string>();
+            const doc = { documentElement: { classList: { toggle: (c: string, on: boolean) => (on ? classes.add(c) : classes.delete(c)) } } };
+            new Function('localStorage', 'window', 'document', code)(store, { matchMedia: () => ({ matches: false }) }, doc);
+            expect(classes.has('dark')).toBe(theme === 'dark');
+        });
+    }
     const records: Array<[string, string | null]> = [
         ['no record', null], ['junk', 'not json'], ['empty object', '{}'],
         ['wrapped light', wrapped('light')], ['wrapped dark', wrapped('dark')], ['wrapped system', wrapped('system')],

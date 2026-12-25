@@ -23,6 +23,8 @@ jobs:
       - run: bun run build
       - run: bun run build-github-pages
   npm-check-updates:
+    # a try with the newest packages, run by hand: a release of someone else's package must not turn a PR red
+    if: github.event_name == 'workflow_dispatch'
     environment:
       name: ci
       url: ${{ steps.deployment.outputs.page_url }}

@@ -8,11 +8,16 @@
     <meta name="theme-color" content="#6366f1">
     <meta name="color-scheme" content="light dark">
     <script id="theme-boot">
-        // No flash: set .dark before the first paint. The theme sits in the math_quest_v1 record (state.theme, or theme in the
-        // first bare build); same logic as isDarkTheme in src/theme.ts (tests/theme-inline.test.ts keeps both in step)
+        // No flash: set .dark before the first paint. The theme sits in the newer of the two saved records, as in loadLocal (state.theme,
+        // or theme in the first bare build); same logic as isDarkTheme in src/theme.ts (tests/theme-inline.test.ts keeps both in step)
         (function () {
             var m = 'system';
-            try { var c = JSON.parse(localStorage.getItem('math_quest_v1') || 'null'); var v = c && (c.state ? c.state.theme : c.theme); if (v === 'light' || v === 'dark' || v === 'system') m = v; } catch (e) {}
+            var read = function (k) { try { var r = JSON.parse(localStorage.getItem(k) || 'null'); return r && (r.state || r.version) ? r : null; } catch (e) { return null; } };
+            var at = function (r) { return (r.state && Number(r.savedAt)) || 0; };
+            var a = read('ameliia_math_quest_v1'), b = read('math_quest_v1');
+            var c = !a ? b : !b ? a : at(b) > at(a) ? b : a;
+            var v = c && (c.state ? c.state.theme : c.theme);
+            if (v === 'light' || v === 'dark' || v === 'system') m = v;
             var sys = false;
             try { sys = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
             document.documentElement.classList.toggle('dark', m === 'system' ? sys : m === 'dark');

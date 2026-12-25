@@ -1,6 +1,6 @@
 /// <reference lib="esnext" />
 import { type FillLine, type FillPart, type L10n, type Problem, type Rng, L, choice, fmt, int, pick, pickStyle, ruPlural } from './core';
-import { roundTo } from './estimation';
+import { isCloseEstimate, roundTo } from './estimation';
 import { AMELIIA } from './words';
 
 // Topic 4, Lesson 4-3 of her class (Savvas enVision "Estimate: Use Rounding or Compatible Numbers"),
@@ -49,8 +49,11 @@ const roundSteps = (a: number, b: number): L10n[] => {
             `Перемножь цифры без нулей и допиши два нуля: ${ra / 10} × ${rb / 10} = ${(ra / 10) * (rb / 10)}, значит ${ra} × ${rb} = ${fmt(ra * rb, 'ru')}.`),
     ];
 };
-const exactLine = (a: number, b: number, est: number): L10n => L(`Check: the exact product is ${a} × ${b} = ${fmt(a * b, 'en')}, close to ${fmt(est, 'en')} ✓`,
-    `Проверка: точное произведение ${a} × ${b} = ${fmt(a * b, 'ru')}, близко к ${fmt(est, 'ru')} ✓`);
+const exactLine = (a: number, b: number, est: number): L10n => isCloseEstimate(a * b, est)
+    ? L(`Check: the exact product is ${a} × ${b} = ${fmt(a * b, 'en')}, close to ${fmt(est, 'en')} ✓`,
+        `Проверка: точное произведение ${a} × ${b} = ${fmt(a * b, 'ru')}, близко к ${fmt(est, 'ru')} ✓`)
+    : L(`Check: the exact product is ${a} × ${b} = ${fmt(a * b, 'en')}. The estimate ${fmt(est, 'en')} is rough: rounding changed the numbers a lot.`,
+        `Проверка: точное произведение ${a} × ${b} = ${fmt(a * b, 'ru')}. Прикидка ${fmt(est, 'ru')} грубая: округление сильно изменило числа.`);
 const ROUND_HINT = L('Round each number to the nearest ten, multiply the front digits, then write the two zeros.', 'Округли каждое число до десятков, перемножь цифры без нулей и допиши два нуля.');
 
 // ---------- problems 1 and 2: compatible numbers on a sheet ----------

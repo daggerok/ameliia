@@ -10,6 +10,8 @@ const PLACE_DIGIT_NAME: Record<number, L10n> = {
 };
 
 export const roundTo = (n: number, place: number) => Math.round(n / place) * place;
+// "close" is said only about an estimate within a quarter of the exact answer: rounding a small number can move it far
+export const isCloseEstimate = (exact: number, est: number) => Math.abs(exact - est) <= exact / 4;
 const digitAt = (n: number, place: number) => Math.floor(n / place) % 10;
 
 export const roundingSteps = (n: number, place: number): L10n[] => {
