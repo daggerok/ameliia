@@ -808,13 +808,15 @@ describe('Lesson 4-6 homework: partial products in a column', () => {
                 // 20 × 40 written as 80 is wrong
                 expect(sameAnswer(a, { blanks: a.values.map((v, i) => (i === 3 ? v / 10 : v)) })).toBe(false);
             }
-            if (style === 'mistakes' || style === 'reason' || style === 'missing' || style === 'graph') { if (a.kind !== 'choice') throw new Error(`${p.id}: not a choice`); }
-            if (style === 'mistakes') expect(a.options[a.correct].en).toContain(`The product is ${(d.a * d.b).toLocaleString('en-US')}`);
-            if (style === 'missing') expect(a.options[a.correct].en).toBe(`${d.miss.toLocaleString('en-US')}; ${(d.a * d.b).toLocaleString('en-US')}`);
-            if (style === 'graph') {
-                expect(d.made).toBe(d.total * d.pa);
-                expect(a.options[a.correct].en.startsWith(d.made >= d.goal ? 'Yes' : 'No')).toBe(true);
-                expect(new Set(a.options.map(o => o.en)).size).toBe(a.options.length);
+            if (style === 'mistakes' || style === 'reason' || style === 'missing' || style === 'graph') {
+                if (a.kind !== 'choice') throw new Error(`${p.id}: not a choice`);
+                if (style === 'mistakes') expect(a.options[a.correct].en).toContain(`The product is ${(d.a * d.b).toLocaleString('en-US')}`);
+                if (style === 'missing') expect(a.options[a.correct].en).toBe(`${d.miss.toLocaleString('en-US')}; ${(d.a * d.b).toLocaleString('en-US')}`);
+                if (style === 'graph') {
+                    expect(d.made).toBe(d.total * d.pa);
+                    expect(a.options[a.correct].en.startsWith(d.made >= d.goal ? 'Yes' : 'No')).toBe(true);
+                    expect(new Set(a.options.map(o => o.en)).size).toBe(a.options.length);
+                }
             }
             if (style === 'factor') {
                 if (a.kind !== 'multi') throw new Error(`${p.id}: not a multi`);
@@ -1601,7 +1603,7 @@ const once5 = (t: Problem[]) => {
 describe('the task log explains a mistake (owner, 2026-11-16)', () => {
     test('a sheet answer lists every box with the label of its line, and a wrong answer keeps the why line', () => {
         const p = makeProblem('est-quot', makeRng(3), 'table');
-        if (p.answer.kind !== 'fill') throw new Error('not a sheet');
+        if (p.answer.kind !== 'fill' || !('lines' in p.answer)) throw new Error('not a sheet with labelled lines');
         const report = answerReport(p);
         for (const l of p.answer.lines) expect(report.en).toContain(`${l.label!.en}: `);
         for (const v of p.answer.values) expect(report.en).toContain(v.toLocaleString('en-US'));

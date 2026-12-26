@@ -166,7 +166,7 @@ describe('"are you bored?": now and then instead of "are you here?", with a star
     test('the honest answer earns one star about half of the time, never more than one', () => {
         const rng = makeRng(5), stars = Array.from({ length: 3000 }, () => boredBonus(rng()));
         for (const s of stars) expect([0, 1]).toContain(s);
-        const sum = stars.reduce((a, b) => a + b, 0);
+        const sum = stars.reduce<number>((a, b) => a + b, 0);
         expect(sum).toBeGreaterThan(1200); expect(sum).toBeLessThan(1800);
     });
 });
