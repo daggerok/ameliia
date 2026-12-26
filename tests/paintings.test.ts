@@ -33,14 +33,14 @@ describe('pictures to paint', () => {
         }
     });
     test('every picture has enough parts to paint and a name in both languages', () => {
-        for (const [i, p] of PAINTINGS.entries()) {
+        PAINTINGS.forEach((p, i) => {
             // a math poster has fewer, bigger parts, so it is painted faster
             expect(p.regions.length).toBeGreaterThanOrEqual(MATH_SET.includes(i) ? 12 : 18);
             expect(p.name.en.trim().length).toBeGreaterThan(5);
             expect(/[А-Яа-яЁё]/.test(p.name.en)).toBe(false);
             expect(/[А-Яа-яЁё]/.test(p.name.ru)).toBe(true);
             for (const r of p.regions) expect(r.color).toMatch(/^#[0-9a-f]{6}$/);
-        }
+        });
         expect(new Set(PAINTINGS.map(p => p.name.en)).size).toBe(PAINTINGS.length);
     });
     test('a math picture is a fact family that blinks: the array of the fact, the divisions ask first, the multiplications answer first', () => {
